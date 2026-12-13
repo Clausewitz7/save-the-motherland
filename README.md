@@ -60,13 +60,6 @@ cd save-the-motherland
 └── logo.png     # site icon / emblem
 ```
 
-## Notes
-
-- **Graphics** are generated procedurally onto offscreen pixel-art canvases (`imageSmoothingEnabled = false`) at startup — no external sprite sheets are loaded.
-- **Audio** uses the built-in [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API) (oscillators and filtered noise buffers), so no `.mp3` or `.wav` files are required.
-- **Keyboard layout fallback:** non-Latin layouts (such as Cyrillic) automatically map physical letter keys (`KeyA`–`KeyZ`) during gameplay so English words can still be typed without switching OS input sources.
-- User preferences (UI language, sound toggle, master volume and combo display) are saved locally in `localStorage`.
-
 ## License
 
 See the [LICENSE](LICENSE) file for details.
