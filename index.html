@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Save the Motherland</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <div id="damage-flash" class="damage-flash"></div>
+
+    <header id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="hud-box">
+          <span id="lbl-hud-score" class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-val">0</span>
+        </div>
+        <div class="hud-box level-box">
+          <div class="level-top">
+            <span class="hud-label"><span id="lbl-hud-level">LEVEL</span> <strong id="hud-level">1</strong>/10</span>
+            <span id="hud-speed" class="speed-tag">1.00x SPD</span>
+          </div>
+          <div class="wave-bar-track">
+            <div id="hud-wave-bar" class="wave-bar-fill"></div>
+          </div>
+        </div>
+        <div id="hud-combo-box" class="hud-box combo-box">
+          <span id="lbl-hud-combo" class="hud-label">COMBO</span>
+          <span id="hud-combo" class="hud-val">x1</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="input-box" class="input-box">
+          <div class="input-line">
+            <span class="prompt-arrow">&gt;</span><span id="typed-word" class="typed-word"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-box hp-box">
+          <span id="lbl-hud-hp" class="hud-label">BASE HP</span>
+          <div id="hud-hp" class="hp-pips" aria-label="Base Health"></div>
+        </div>
+        <button id="btn-hud-sfx" class="hud-btn" type="button">SFX: ON</button>
+        <button id="btn-hud-menu" class="hud-btn" type="button">MENU</button>
+      </div>
+    </header>
+
+    <div id="level-banner" class="level-banner hidden">
+      <div id="banner-title" class="banner-title">LEVEL 1 / 10</div>
+      <div id="banner-sub" class="banner-sub hidden"></div>
+    </div>
+
+    <section id="menu-overlay" class="overlay menu-screen">
+      <div class="menu-panel">
+        <div class="panel-rivets top-rivets"><span></span><span></span></div>
+
+        <div class="menu-header">
+          <div class="emblem-row">
+            <span class="emblem-line"></span>
+            <span class="emblem-star">★</span>
+            <span class="emblem-line"></span>
+          </div>
+          <h1 class="game-title">SAVE THE MOTHERLAND</h1>
+        </div>
+
+        <nav class="tactical-menu" aria-label="Main Menu">
+          <button id="btn-play" class="tac-btn tac-primary selected" type="button">
+            <span class="tac-bracket left-b">[</span>
+            <span id="lbl-btn-play" class="tac-text">PLAY</span>
+            <span class="tac-bracket right-b">]</span>
+          </button>
+
+          <button id="btn-options" class="tac-btn tac-secondary" type="button">
+            <span class="tac-bracket left-b">[</span>
+            <span id="lbl-btn-options" class="tac-text">OPTIONS</span>
+            <span class="tac-bracket right-b">]</span>
+          </button>
+        </nav>
+
+        <div class="panel-rivets bot-rivets"><span></span><span></span></div>
+      </div>
+    </section>
+
+    <section id="options-overlay" class="overlay modal-screen hidden">
+      <div class="modal-card">
+        <div class="panel-rivets top-rivets"><span></span><span></span></div>
+        <h2 id="lbl-opt-title" class="modal-title">OPTIONS</h2>
+
+        <div class="opt-row">
+          <label id="lbl-opt-lang" class="opt-label" for="opt-language">Language</label>
+          <select id="opt-language" class="opt-select"></select>
+        </div>
+
+        <div class="opt-row">
+          <span id="lbl-opt-sound" class="opt-label">Sound Effects</span>
+          <button id="opt-sfx-toggle" class="opt-btn" type="button">ON</button>
+        </div>
+
+        <div class="opt-row">
+          <label id="lbl-opt-volume" class="opt-label" for="opt-volume">Master Volume</label>
+          <input id="opt-volume" class="opt-slider" type="range" min="0" max="100" value="75" />
+        </div>
+
+        <div class="opt-row">
+          <span id="lbl-opt-combo" class="opt-label">Show Combo</span>
+          <button id="opt-combo-toggle" class="opt-btn" type="button">ON</button>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-options-back" class="tac-btn tac-secondary small-tac selected" type="button">
+            <span class="tac-bracket left-b">[</span>
+            <span id="lbl-opt-back" class="tac-text">BACK</span>
+            <span class="tac-bracket right-b">]</span>
+          </button>
+        </div>
+        <div class="panel-rivets bot-rivets"><span></span><span></span></div>
+      </div>
+    </section>
+
+    <section id="pause-overlay" class="overlay modal-screen hidden">
+      <div class="modal-card">
+        <div class="panel-rivets top-rivets"><span></span><span></span></div>
+        <h2 id="lbl-pause-title" class="modal-title">MISSION PAUSED</h2>
+        <div class="tactical-menu compact-menu">
+          <button id="btn-resume" class="tac-btn tac-primary selected" type="button">
+            <span class="tac-bracket left-b">[</span>
+            <span id="lbl-btn-resume" class="tac-text">RESUME</span>
+            <span class="tac-bracket right-b">]</span>
+          </button>
+          <button id="btn-pause-options" class="tac-btn tac-secondary" type="button">
+            <span class="tac-bracket left-b">[</span>
+            <span id="lbl-btn-pause-options" class="tac-text">OPTIONS</span>
+            <span class="tac-bracket right-b">]</span>
+          </button>
+          <button id="btn-pause-menu" class="tac-btn tac-danger" type="button">
+            <span class="tac-bracket left-b">[</span>
+            <span id="lbl-btn-pause-menu" class="tac-text">MAIN MENU</span>
+            <span class="tac-bracket right-b">]</span>
+          </button>
+        </div>
+        <div class="panel-rivets bot-rivets"><span></span><span></span></div>
+      </div>
+    </section>
+
+    <section id="gameover-overlay" class="overlay modal-screen hidden">
+      <div class="modal-card">
+        <div class="panel-rivets top-rivets"><span></span><span></span></div>
+        <div id="lbl-go-badge" class="status-badge danger-badge">DEFENSE BREACHED</div>
+        <h2 id="lbl-go-title" class="modal-title">GAME OVER</h2>
+        <div class="stats-grid">
+          <div class="stat-tile stat-hero">
+            <span id="lbl-go-score" class="stat-k">SCORE</span>
+            <span id="go-score" class="stat-v gold">0</span>
+          </div>
+          <div class="stat-tile">
+            <span id="lbl-go-level" class="stat-k">LEVEL REACHED</span>
+            <span id="go-level" class="stat-v">1 / 10</span>
+          </div>
+          <div class="stat-tile">
+            <span id="lbl-go-kills" class="stat-k">DRONES DOWNED</span>
+            <span id="go-kills" class="stat-v">0</span>
+          </div>
+          <div class="stat-tile">
+            <span id="lbl-go-combo" class="stat-k">MAX COMBO</span>
+            <span id="go-combo" class="stat-v">x1</span>
+          </div>
+          <div class="stat-tile">
+            <span id="lbl-go-acc" class="stat-k">ACCURACY</span>
+            <span id="go-acc" class="stat-v">100%</span>
+          </div>
+        </div>
+
+        <div class="tactical-menu compact-menu">
+          <button id="btn-go-retry" class="tac-btn tac-primary selected" type="button">
+            <span class="tac-bracket left-b">[</span>
+            <span id="lbl-go-retry" class="tac-text">PLAY AGAIN</span>
+            <span class="tac-bracket right-b">]</span>
+          </button>
+          <button id="btn-go-menu" class="tac-btn tac-secondary" type="button">
+            <span class="tac-bracket left-b">[</span>
+            <span id="lbl-go-menu" class="tac-text">MAIN MENU</span>
+            <span class="tac-bracket right-b">]</span>
+          </button>
+        </div>
+        <div class="panel-rivets bot-rivets"><span></span><span></span></div>
+      </div>
+    </section>
+
+    <section id="victory-overlay" class="overlay modal-screen hidden">
+      <div class="modal-card victory-card">
+        <div class="panel-rivets top-rivets"><span></span><span></span></div>
+        <div id="lbl-vic-badge" class="status-badge victory-badge">ALL 10 LEVELS CLEARED</div>
+        <h2 id="lbl-vic-title" class="modal-title gold-text">VICTORY!</h2>
+        <div class="stats-grid">
+          <div class="stat-tile stat-hero">
+            <span id="lbl-vic-score" class="stat-k">FINAL SCORE</span>
+            <span id="vic-score" class="stat-v gold">0</span>
+          </div>
+          <div class="stat-tile">
+            <span id="lbl-vic-levels" class="stat-k">LEVELS CLEARED</span>
+            <span id="vic-levels" class="stat-v">10 / 10</span>
+          </div>
+          <div class="stat-tile">
+            <span id="lbl-vic-kills" class="stat-k">DRONES DOWNED</span>
+            <span id="vic-kills" class="stat-v">0</span>
+          </div>
+          <div class="stat-tile">
+            <span id="lbl-vic-combo" class="stat-k">MAX COMBO</span>
+            <span id="vic-combo" class="stat-v">x1</span>
+          </div>
+          <div class="stat-tile">
+            <span id="lbl-vic-acc" class="stat-k">ACCURACY</span>
+            <span id="vic-acc" class="stat-v">100%</span>
+          </div>
+        </div>
+
+        <div class="tactical-menu compact-menu">
+          <button id="btn-vic-retry" class="tac-btn tac-primary selected" type="button">
+            <span class="tac-bracket left-b">[</span>
+            <span id="lbl-vic-retry" class="tac-text">PLAY AGAIN</span>
+            <span class="tac-bracket right-b">]</span>
+          </button>
+          <button id="btn-vic-menu" class="tac-btn tac-secondary" type="button">
+            <span class="tac-bracket left-b">[</span>
+            <span id="lbl-vic-menu" class="tac-text">MAIN MENU</span>
+            <span class="tac-bracket right-b">]</span>
+          </button>
+        </div>
+        <div class="panel-rivets bot-rivets"><span></span><span></span></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="words.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
